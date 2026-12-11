@@ -1,0 +1,3 @@
+Si algun dia tienes los audios en mp3, ponlos aqui con estos nombres exactos:
+pista01.mp3  pista02.mp3  pista03.mp3
+La pagina los usa automaticamente. Si no estan, la pagina lee los textos con la voz en español del celular.

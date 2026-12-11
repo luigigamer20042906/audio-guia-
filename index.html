@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14261C">
+<title>Audioguía · Jodoco Museo Vivo</title>
+<style>
+@font-face{font-family:BC;font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:BC;font-weight:900;src:url(fonts/barlow-condensed-latin-900-normal.woff2)}
+@font-face{font-family:CG;font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2)}
+@font-face{font-family:CG;font-weight:700;src:url(fonts/cormorant-garamond-latin-700-normal.woff2)}
+@font-face{font-family:CG;font-style:italic;font-weight:500;src:url(fonts/cormorant-garamond-latin-500-italic.woff2)}
+:root{--lima:#A5C93A;--verde:#284835;--crema:#EFE6D1;--oro:#B19D74;--noche:#14261C}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--noche);color:var(--crema);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100%}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom));background:
+ radial-gradient(ellipse 90% 40% at 50% 0%,#24503a 0%,transparent 70%),var(--noche)}
+header{padding:calc(22px + env(safe-area-inset-top)) 22px 6px;text-align:center}
+header img{width:150px}
+.kick{font:600 12px BC;letter-spacing:4px;color:var(--oro);text-transform:uppercase;margin-top:14px}
+.cover{width:min(72vw,300px);aspect-ratio:1/1;object-fit:cover;margin:18px auto 0;display:block;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);border:1px solid #b19d7455}
+h1{font:700 34px/1 BC;text-align:center;margin-top:18px;letter-spacing:.5px}
+.sub{font:italic 500 18px CG;color:var(--oro);text-align:center;margin-top:4px}
+ul{list-style:none;margin:22px auto 0;max-width:560px;padding:0 14px}
+li{display:flex;gap:12px;align-items:center;padding:10px 8px;border-radius:12px;cursor:pointer;border-bottom:1px solid #ffffff10}
+li.on{background:#ffffff12}
+li img{width:58px;height:58px;border-radius:8px;object-fit:cover;flex:none}
+li .t{flex:1;min-width:0}
+li .n{font:600 11px BC;letter-spacing:3px;color:var(--oro)}
+li .tt{font:700 21px/1.1 BC;margin-top:2px}
+li.on .tt{color:var(--lima)}
+li .d{font:500 13px BC;letter-spacing:1px;color:#efe6d199}
+.script{max-width:560px;margin:18px auto 0;padding:18px 22px;background:#0e1c14;border:1px solid #b19d7433;border-radius:14px;font:600 19px/1.5 CG;color:#efe6d1cc}
+.script .lab{font:600 11px BC;letter-spacing:3px;color:var(--oro);margin-bottom:8px;text-transform:uppercase}
+.script span.s{transition:color .2s}
+.script span.act{color:var(--lima)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,#0e1c14ee,#0a140e);border-top:1px solid #b19d7455;padding:12px 18px calc(14px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
+.bar .inner{max-width:560px;margin:auto}
+.now{font:700 17px BC;letter-spacing:1px;text-align:center;color:var(--crema)}
+.prog{height:4px;background:#ffffff22;border-radius:3px;margin:10px 0 8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--lima);transition:width .25s}
+.ctl{display:flex;align-items:center;justify-content:center;gap:22px}
+.ctl button{background:none;border:0;color:var(--crema);font-size:26px;width:46px;height:46px;border-radius:50%;cursor:pointer}
+.ctl .play{background:var(--lima);color:#14261C;width:58px;height:58px;font-size:24px}
+.ctl .spd{font:700 14px BC;letter-spacing:1px;border:1px solid #b19d74aa;width:auto;padding:0 12px;height:34px;border-radius:17px;color:var(--oro)}
+.note{max-width:560px;margin:14px auto 0;padding:0 22px;text-align:center;font:500 12px/1.4 Inter,sans-serif;color:#efe6d166}
+</style>
+</head>
+<body>
+<header>
+ <img src="img/logo.png" alt="Jodoco">
+ <div class="kick">Museo Vivo · Audioguía</div>
+</header>
+<img class="cover" src="img/cover.jpg" alt="Audioguía Museo Vivo">
+<h1>Audioguía Museo Vivo</h1>
+<div class="sub">Donde la tradición sigue viva</div>
+<ul id="lista"></ul>
+<div class="script"><div class="lab" id="lab">Texto de la pista</div><div id="texto"></div></div>
+<p class="note">Jodoco Belgian Bistro · Cuenca / Cojitambo · Disfruta con responsabilidad</p>
+
+<div class="bar"><div class="inner">
+ <div class="now" id="now">Elige una pista</div>
+ <div class="prog"><i id="pr"></i></div>
+ <div class="ctl">
+  <button class="spd" id="spd" aria-label="Velocidad">1×</button>
+  <button id="prev" aria-label="Anterior">⏮</button>
+  <button class="play" id="play" aria-label="Reproducir">▶</button>
+  <button id="next" aria-label="Siguiente">⏭</button>
+  <span style="width:58px"></span>
+ </div>
+</div></div>
+
+<script>
+const PISTAS=[
+{n:"01",t:"Bienvenida al Museo",img:"img/t1.jpg",file:"audio/pista01.mp3",txt:[
+"Bienvenido a Jodoco, el museo donde está prohibido no tocar.",
+"Aquí, el patrimonio no vive detrás de un vidrio. Vive en la mesa, entre amigos, en una copa que se comparte.",
+"Jodoco es una sola marca con dos salas. La Sala 01 está en el Centro Histórico de Cuenca. La Sala 02, en Cojitambo, al pie de la montaña. Dos lugares distintos, una misma historia.",
+"En este recorrido sonoro vas a descubrir tres cosas. Cómo se construye una cerveza belga, la tradición que inspira esta casa, y qué tienen en común las dos piedras que sostienen estas salas.",
+"Mira a tu alrededor. El letrero tallado de la entrada se puede tocar. La madera, el relieve, las marcas del tiempo: todo está hecho para sentirse con las manos.",
+"Lo mismo ocurre con el Díptico Roto, una imagen partida en dos mitades. Una mitad vive en esta sala, y la otra te espera en la otra sede. Si escaneas el código, recibirás la invitación para completarla.",
+"Y cuando hayas visitado las dos salas, el Fragmento Numerado del llavero será tu recuerdo, con su certificado de custodia.",
+"Nuestra idea es sencilla: la herencia no se protege aislándola, sino compartiéndola. Por eso este museo se recorre sentado, conversando, con una buena mesa.",
+"Cuando estés listo, pasa a la pista dos. Y recuerda: aquí, la tradición sigue viva. Disfruta con responsabilidad."]},
+{n:"02",t:"Anatomía de una Belga",img:"img/t2.jpg",file:"audio/pista02.mp3",txt:[
+"Toda cerveza belga cuenta una historia en capas. Vamos a recorrerla como si fuera una pieza de museo.",
+"Primero, la copa. En Bélgica, cada cerveza tiene su propio vaso. La copa en forma de cáliz o de tulipán no es un adorno: su borde se abre para sostener la espuma y concentrar los aromas. Es el mismo gesto que ves en nuestra imagen principal: dos manos que sostienen y ofrecen.",
+"Segundo, la espuma. Una buena cerveza belga se corona con una espuma densa y cremosa, que protege el aroma y deja su huella en el vidrio mientras bebes.",
+"Tercero, el color y el cuerpo. Puede ir del dorado pálido al ámbar, y hasta un marrón profundo. Observa la luz a través de la copa: ahí se nota el carácter.",
+"Cuarto, el aroma. La levadura belga es muy expresiva. Regala notas de fruta madura, de especias, a veces de pan recién horneado. Acerca la nariz antes de probar.",
+"Quinto, la fermentación. Muchas cervezas belgas maduran con paciencia, y algunas refermentan en la botella. Por eso tienen ese burbujeo fino y elegante.",
+"Y por último, la historia. Desde hace siglos, en los monasterios de Bélgica se elabora cerveza. Era alimento, era hospitalidad, era comunidad.",
+"Esa es la anatomía de una belga: copa, espuma, color, aroma, fermentación e historia. Ahora que la conoces, bebe despacio y con responsabilidad. Cuando quieras, sigue con la pista tres."]},
+{n:"03",t:"Dos Piedras",img:"img/t3.jpg",file:"audio/pista03.mp3",txt:[
+"Dos piedras sostienen este museo.",
+"La primera es la piedra de Cuenca. Su Centro Histórico fue declarado Patrimonio Cultural de la Humanidad por la Unesco en mil novecientos noventa y nueve. Caminar por sus calles empedradas, entre torres, cúpulas y portales, es recorrer siglos de oficios y de conversación. Aquí la piedra fue pared, plaza y puente.",
+"La segunda es la piedra de Cojitambo, una montaña de roca imponente en la provincia del Cañar, cerca de Azogues. En sus laderas se conservan restos de un antiguo asentamiento cañari, que luego fue ocupado por los incas. Allí la piedra es muralla natural, mirador y memoria.",
+"Una es piedra tallada por manos. La otra, piedra levantada por la tierra. Una es ciudad, la otra es paisaje. Pero las dos guardan lo mismo: la memoria de quienes las habitaron.",
+"Jodoco une esas dos piedras con una mesa. En la Sala 01, el centro histórico entra por la puerta. En la Sala 02, la montaña se asoma por la ventana.",
+"Y entre las dos, el Díptico Roto te invita a completar la imagen. Si descubriste una mitad, escanea el código y visita la otra sede.",
+"Gracias por recorrer este museo vivo. Recuerda: aquí no se prohíbe tocar. Se invita. Que la tradición siga viva, y que la compartas."]}
+];
+const $=id=>document.getElementById(id);
+let cur=0,playing=false,idx=0,rate=1,audioEl=null,hasFile={},tok=0;
+const words=t=>t.txt.join(' ').split(/\s+/).length;
+const est=t=>{const s=Math.round(words(t)/2.4);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function build(){
+ $('lista').innerHTML=PISTAS.map((p,i)=>`<li data-i="${i}"><img src="${p.img}" alt=""><div class="t"><div class="n">PISTA ${p.n}</div><div class="tt">${p.t}</div><div class="d">${est(p)} min</div></div></li>`).join('');
+ document.querySelectorAll('li').forEach(li=>li.onclick=()=>{select(+li.dataset.i);play()});
+}
+function render(){
+ document.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('on',i===cur));
+ const p=PISTAS[cur];
+ $('now').textContent='Pista '+p.n+' · '+p.t;
+ $('lab').textContent='Texto · Pista '+p.n;
+ $('texto').innerHTML=p.txt.map((s,i)=>`<span class="s" id="s${i}">${s} </span>`).join('');
+ $('play').textContent=playing?'⏸':'▶';
+ $('pr').style.width='0';
+}
+function mark(i){document.querySelectorAll('.script .s').forEach((e,k)=>e.classList.toggle('act',k===i));
+ $('pr').style.width=((i+1)/PISTAS[cur].txt.length*100)+'%';
+ const el=$('s'+i); if(el&&playing) el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function stopAll(){tok++;speechSynthesis.cancel();if(audioEl){audioEl.pause();audioEl=null}}
+function select(i){stopAll();cur=(i+PISTAS.length)%PISTAS.length;idx=0;playing=false;render()}
+function pickVoice(){
+ const v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));
+ const pref=['es-EC','es-MX','es-US','es-419','es-CO','es-AR','es-ES'];
+ for(const l of pref){const m=v.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(l.toLowerCase()));if(m)return m}
+ return v[0]||null;
+}
+async function fileExists(u){
+ if(u in hasFile)return hasFile[u];
+ try{const r=await fetch(u,{method:'HEAD'});hasFile[u]=r.ok&&/audio|mpeg|octet/i.test(r.headers.get('content-type')||'audio')}catch(e){hasFile[u]=false}
+ return hasFile[u];
+}
+async function play(){
+ stopAll();const my=tok;playing=true;render();
+ const p=PISTAS[cur];
+ if(await fileExists(p.file)){
+  if(my!==tok)return;
+  audioEl=new Audio(p.file);audioEl.playbackRate=rate;
+  audioEl.ontimeupdate=()=>{if(audioEl.duration)$('pr').style.width=(audioEl.currentTime/audioEl.duration*100)+'%'};
+  audioEl.onended=()=>{playing=false;if(cur<PISTAS.length-1){select(cur+1);play()}else render()};
+  audioEl.play().catch(()=>{playing=false;render()});return;
+ }
+ if(!('speechSynthesis' in window)){alert('Tu navegador no puede reproducir la voz. Prueba con Chrome o Safari.');playing=false;render();return}
+ speak(idx,my);
+}
+function speak(i,my){
+ if(my!==tok)return;
+ const p=PISTAS[cur];
+ if(i>=p.txt.length){playing=false;idx=0;if(cur<PISTAS.length-1){select(cur+1);play()}else render();return}
+ idx=i;mark(i);
+ const u=new SpeechSynthesisUtterance(p.txt[i]);
+ const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-MX';
+ u.rate=rate;u.pitch=1;
+ u.onend=()=>speak(i+1,my);
+ u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted'){playing=false;render()}};
+ speechSynthesis.speak(u);
+}
+function pause(){
+ if(audioEl){audioEl.pause();playing=false;render();return}
+ tok++;speechSynthesis.cancel();playing=false;render();
+}
+$('play').onclick=()=>{playing?pause():play()};
+$('next').onclick=()=>{select(cur+1);play()};
+$('prev').onclick=()=>{select(cur-1);play()};
+$('spd').onclick=()=>{rate=rate===1?1.15:rate===1.15?0.9:1;$('spd').textContent=(rate+'×').replace('0.9','0,9').replace('1.15','1,15');if(playing){const was=idx;if(audioEl){audioEl.playbackRate=rate}else{stopAll();const my=tok;playing=true;speak(was,my)}}};
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{};speechSynthesis.getVoices()}
+build();render();
+</script>
+</body></html>

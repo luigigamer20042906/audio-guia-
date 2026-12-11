@@ -1,0 +1,14 @@
+AUDIOGUIA MUSEO VIVO - JODOCO (pagina web)
+
+SUBIR A GITHUB PAGES
+1. Repositorio nuevo (ej: AUDIOGUIA-JODOCO). Sube TODO el contenido de esta carpeta a la raiz (index.html, img/, fonts/, audio/, .nojekyll).
+2. Settings > Pages > Deploy from a branch > main > /(root) > Save.
+3. Tu link sera: https://TU-USUARIO.github.io/AUDIOGUIA-JODOCO/
+4. Pasame ese link y te hago la tarjeta con el codigo QR.
+
+COMO FUNCIONA LA VOZ
+- Sin archivos mp3, la pagina lee los textos con la voz en español que tenga el celular (Android/Chrome o iPhone/Safari). Toca una pista para empezar.
+- Con mp3 en la carpeta audio/ (pista01.mp3, pista02.mp3, pista03.mp3) usa esos audios.
+
+PISTAS (textos editables en index.html, dentro de PISTAS)
+01 Bienvenida al Museo / 02 Anatomia de una Belga / 03 Dos Piedras
